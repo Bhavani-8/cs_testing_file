@@ -18,7 +18,7 @@ from utilities.add_task_functions.wait_for_loader_to_disappear import wait_for_l
 
 def login_check(driver, waittime, trial, username, password, user_validation=False, dash_icon_validation=False):
     wait_less = WebDriverWait(driver, 10)
-    wait = WebDriverWait(driver, 30)
+    wait = WebDriverWait(driver, 4)
     # driver.get("https://preprodreact.compliancesutra.com/login")
     if pd.isna(password):
         password = ""
@@ -156,6 +156,14 @@ def login_check(driver, waittime, trial, username, password, user_validation=Fal
             time.sleep(0.5)
             wait_for_loader_to_disappear(driver, wait)
             print("✅ Login button clicked")
+
+            click_login_here = wait.until(EC.presence_of_element_located((By.XPATH, "//button[span='Login Here']")))
+            highlight_element(driver, click_login_here)
+            time.sleep(0.5)
+            if click_login_here.is_enabled():
+                click_login_here.click()
+            else:
+                print("Login Here button is disabled")
 
         # except Exception as e:
         #     allure.attach(str(e), name="Login Button Error", attachment_type=allure.attachment_type.TEXT)

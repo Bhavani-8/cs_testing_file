@@ -61,6 +61,7 @@ class EditTemplate:
                 edit_template_elem = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//*[contains(normalize-space(),'{created_template_name}')]]//button[.//*[contains(@class,'lucide-pencil')]]")))
                 highlight_element(self.driver, edit_template_elem)
                 edit_template_elem.click()
+                time.sleep(1)
             except Exception as e:
                 msg = f"Failed to click Edit Template button: {str(e)}"
                 allure.attach(msg, name ="Edit Template button Error", attachment_type=allure.attachment_type.TEXT)
@@ -113,17 +114,6 @@ class EditTemplate:
                 raise Exception(msg)
 
             try:
-                continue_btn = self.wait.until(EC.visibility_of_element_located((By.XPATH, "//button[text()='Continue']")))
-                highlight_element(self.driver, continue_btn)
-                continue_btn.click()
-                time.sleep(2)
-            except Exception as e:
-                msg = f"Continue Button not found: {str(e)}"
-                print(msg)
-                allure.attach(str(e), name="Continue Button Error", attachment_type=allure.attachment_type.TEXT)
-                raise Exception(msg)
-
-            try:
                 toast = self.wait.until(EC.visibility_of_element_located((By.XPATH, self.toast_msg)))
                 highlight_element(self.driver, toast)
                 toast_text = toast.text.strip()
@@ -136,58 +126,42 @@ class EditTemplate:
                 allure.attach(str(e), name="Toast message Error", attachment_type=allure.attachment_type.TEXT)
                 raise Exception(msg)
 
-    def fetch_template_name(self):
-        with allure.step("Fetch Template name"):
             try:
-                fetch_template = self.wait.until(EC.visibility_of_element_located((By.XPATH, "//h2[contains(@class,'text-lg') and contains(@class,'font-semibold')]")))
-                highlight_element(self.driver, fetch_template)
-                expected_fetch_template = fetch_template.text.strip()
-                print(f"Fetched Template name : {expected_fetch_template}")
-                allure.attach(expected_fetch_template, name = "Fetch Template Name", attachment_type=allure.attachment_type.TEXT)
-                return expected_fetch_template
-            except Exception as e:
-                msg = f"Failed to Fetch Template name: {str(e)}"
-                allure.attach(msg, name = 'Fetch Template Error', attachment_type = allure.attachment_type.TEXT)
-                raise Exception(msg)
-
-
-    def done_button(self):
-        with allure.step("Click Done Button"):
-            try:
-                done_button = self.wait.until(EC.presence_of_element_located((By.XPATH, "//button[text()='Done']")))
-                highlight_element(self.driver, done_button)
-                done_button.click()
+                done_btn = self.wait.until(EC.visibility_of_element_located((By.XPATH, "//button[text()='Done']")))
+                highlight_element(self.driver, done_btn)
+                done_btn.click()
                 time.sleep(2)
             except Exception as e:
-                msg = f"failed to click save button: {str(e)}"
-                allure.attach(msg, name = "Save button Error", attachment_type=allure.attachment_type.TEXT)
+                msg = f"Continue Button not found: {str(e)}"
+                print(msg)
+                allure.attach(str(e), name="Continue Button Error", attachment_type=allure.attachment_type.TEXT)
                 raise Exception(msg)
+   
 
-
-    def validate_updated_template_name(self, expected_fetch_template):
+    def validate_updated_template_name(self, expected_template_name):
         with allure.step("Validate Updated Template name"):
             try:
-                actual_template = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//td[contains(normalize-space(),'{expected_fetch_template}')]")))
+                actual_template = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//td[contains(normalize-space(),'{expected_template_name}')]")))
                 highlight_element(self.driver, actual_template)
                 actual_template_name = actual_template.text.strip()
-                print(f"Expected Template : {expected_fetch_template}")
+                print(f"Expected Template : {expected_template_name}")
                 print(f"Actual Template   : {actual_template_name}")
-                if expected_fetch_template == actual_template_name:
+                if expected_template_name == actual_template_name:
                     result = (
                         "TEMPLATE CREATED SUCCESSFULLY\n\n"
-                        f"Expected : {expected_fetch_template}\n"
+                        f"Expected : {expected_template_name}\n"
                         f"Actual   : {actual_template_name}\n\n"
                     )
                 else:
                     result = (
                         "TEMPLATE VALIDATION FAILED\n\n"
-                        f"Expected : {expected_fetch_template}\n"
+                        f"Expected : {expected_template_name}\n"
                         f"Actual   : {actual_template_name}\n\n"
                     )
 
                 allure.attach(result,name="Template Validation",attachment_type=allure.attachment_type.TEXT)
 
-                assert expected_fetch_template == actual_template_name, result
+                assert expected_template_name == actual_template_name, result
             except Exception as e:
                 msg = f"Validation Failed: {str(e)}"
                 allure.attach(msg,name="Validation Error",attachment_type=allure.attachment_type.TEXT,)
@@ -199,10 +173,8 @@ class EditTemplate:
         self.template_btn()
         self.edit_template_btn()
         self.edit_inside_template()
-        self.enter_template_name()
+        expected_template_name = self.enter_template_name()
         self.save_button()
-        expected_template_name = self.fetch_template_name()
-        self.done_button()
         self.validate_updated_template_name(expected_template_name,)
         
 

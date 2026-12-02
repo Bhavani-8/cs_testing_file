@@ -125,9 +125,7 @@ def validate_license_subscription(driver, user_validation=False):
         # --- Fetch Inactive Licenses ---
         with allure.step("📜 Validating Inactive Licenses"):
             try:
-                inactive_list = wait.until(
-                    EC.presence_of_all_elements_located((By.XPATH, "//td[normalize-space()='Inactive']"))
-                )
+                inactive_list = wait.until(EC.presence_of_all_elements_located((By.XPATH, "//td[normalize-space()='Inactive']")))
                 if license_expired_count == len(inactive_list):
                     print(f"✅ License status validated, expired count: {len(inactive_list)}")
                 else:
@@ -166,9 +164,7 @@ def validate_license_subscription(driver, user_validation=False):
         # --- Search for Admin ---
         with allure.step("🔍 Searching 'Admin' in Team Members"):
             try:
-                search_input = wait.until(
-                    EC.presence_of_element_located((By.XPATH, "//div[contains(@class,'dx-texteditor-input-container')]//input[@aria-label='Search in the data grid']"))
-                )
+                search_input = wait.until(EC.presence_of_element_located((By.XPATH, "//div[contains(@class,'dx-texteditor-input-container')]//input[@aria-label='Search in the data grid']")))
                 highlight_element(driver, search_input)
                 search_input.send_keys("Admin")
                 print("✅ Entered 'Admin' in search")
@@ -216,7 +212,7 @@ def validate_license_subscription(driver, user_validation=False):
         try:
             close_btn = wait.until(EC.presence_of_element_located((By.XPATH, '//button[@aria-label="Close"]')))
             close_btn.click()
-            time.sleep(3)
+            time.sleep(2)
             pg.press('esc')
             # print("✅ License modal closed")
             return True

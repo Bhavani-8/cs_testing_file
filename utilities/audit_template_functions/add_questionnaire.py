@@ -98,7 +98,7 @@ class CreateQuestionnaire:
                 raise Exception(msg)
     
     def enter_question_name(self):
-        with allure.step("Enter Template Details"):
+        with allure.step("Enter question Name"):
             try:
                 question_section = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='questionnaire_section']")))
                 highlight_element(self.driver, question_section)
@@ -180,8 +180,12 @@ class CreateQuestionnaire:
                 enter_desc = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[@id='general_description']//div[@contenteditable='true']")))
                 highlight_element(self.driver, enter_desc)
                 enter_desc.click()
-                enter_desc.send_keys("Test Description")
+                description = "Test Description"
+                enter_desc.send_keys(description)
+
+                allure.attach(description,name="Entered Description",attachment_type=allure.attachment_type.TEXT)
                 time.sleep(1)
+                return description
             except Exception as e:
                 msg = f"Failed to add description: {str(e)}"
                 allure.attach(msg,name="add description Error",attachment_type=allure.attachment_type.TEXT)
@@ -194,8 +198,14 @@ class CreateQuestionnaire:
                 highlight_element(self.driver, drag_document_file)
                 file_path = os.path.abspath(os.path.join("data", "dummy_use_file.pdf"))
                 drag_document_file.send_keys(file_path)
+                file_name = os.path.basename(file_path)
+
+                allure.attach(file_name,name="Attached Document File",attachment_type=allure.attachment_type.TEXT)
                 time.sleep(3)
-                print(f"File selected: {file_path}")
+                print(f"File selected: {file_name}")
+
+                return file_name
+
             except Exception as e:
                 msg = f"failed to Attach PDF Document File: {str(e)}"
                 allure.attach(msg, name = "Attach PDF Document File Error", attachment_type=allure.attachment_type.TEXT)
@@ -225,8 +235,11 @@ class CreateQuestionnaire:
 
                 select_option = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//div[@role='option' and normalize-space()='PDF']")))
                 highlight_element(self.driver, select_option)
+                selected_attachment_type = select_option.text.strip()
                 select_option.click()
                 time.sleep(1)
+                allure.attach(selected_attachment_type,name="Selected Attachment Type",attachment_type=allure.attachment_type.TEXT)
+
                 self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
 
             except Exception as e:
@@ -246,7 +259,8 @@ class CreateQuestionnaire:
             highlight_element(self.driver, enter_max_size)
             enter_max_size.click()
             enter_max_size.send_keys(max_size_mb)
-            
+
+            allure.attach(f"Maximum Files: {max_files}\nMaximum Size: {max_size_mb} MB",name="Entered Maximum Files and Size",attachment_type=allure.attachment_type.TEXT)
         except Exception as e:
             msg = f"Failed to Enter Maximum number': {str(e)}"
             allure.attach(msg, name="Maximum Number Error", attachment_type=allure.attachment_type.TEXT)
@@ -272,6 +286,8 @@ class CreateQuestionnaire:
             enter_checkbox2.click()
             enter_checkbox2.send_keys(unique_radio2)
             time.sleep(1)
+
+            allure.attach(f"{unique_radio}\n{unique_radio2}",name="Entered Radio Options",attachment_type=allure.attachment_type.TEXT)
               
         except Exception as e:
             msg = f"Failed to Enter Radio': {str(e)}"
@@ -288,13 +304,17 @@ class CreateQuestionnaire:
                 drag_document_file.send_keys(first_file_path)
                 
                 time.sleep(3)
-                print(f"File selected: {first_file_path}")
+                fetch_file = self.wait.until(EC.presence_of_element_located((By.XPATH, "//p[@class='text-xs text-gray-500 line-clamp-1 grow']")))
+                highlight_element(self.driver, fetch_file)
+                expected_file = fetch_file.text.strip()
+                allure.attach(expected_file,name="Entered Checklist Name",attachment_type=allure.attachment_type.TEXT)               
+                print(f"File Selected : {expected_file}")
+                return expected_file
             except Exception as e:
                 msg = f"failed to Attach PDF Document File: {str(e)}"
                 allure.attach(msg, name = "Attach PDF Document File Error", attachment_type=allure.attachment_type.TEXT)
                 raise Exception(msg)
 
-    
     def apply_button(self):
         with allure.step("Click Apply Button"):
             try:
@@ -359,7 +379,7 @@ class CreateQuestionnaire:
                     step()
 
                 self.apply_button()
-                self.click_continue()
+                # self.click_continue()
                 time.sleep(1)
 
             except Exception as e:
@@ -413,7 +433,7 @@ class CreateQuestionnaire:
 # 1. COMPLETE ALL QUESTIONS WITHOUT VALIDATION
 # ==========================================================
 
-        with allure.step("Create all questionnaire fields without validation"):
+        with allure.step("Create Questionnaire Fields Without Validation"):
 
             for field_type in field_types:
 
@@ -444,7 +464,7 @@ class CreateQuestionnaire:
                             self.validation_drop_down.dropdown_options()
 
                         self.apply_button()
-                        self.click_continue()
+                        # self.click_continue()
                         time.sleep(1)
 
                     except Exception as e:
@@ -454,8 +474,8 @@ class CreateQuestionnaire:
 
 
 
-        # 2. VALIDATION loop — remove the nested def, just call self._run_single_validation directly
-        with allure.step("Start validation for supported questionnaire fields"):
+        # 2. VALIDATION loop 
+        with allure.step("Create Questionnaire Fields With Validation"):
             for field_type in field_validation:
                 with allure.step(f"Add validation for: {field_type}"):
                     try:
@@ -463,12 +483,12 @@ class CreateQuestionnaire:
                         validation_function = with_validation.get(field_type)
 
                         if entry_function is None:
-                            msg = f"No question-entry method mapped for field type '{field_type}'"
+                            msg = f"No question-entry method found for field type '{field_type}'"
                             allure.attach(msg, name=f"{field_type} Entry Error", attachment_type=allure.attachment_type.TEXT)
                             raise Exception(msg)
 
                         if validation_function is None:
-                            msg = f"No validation method mapped for field type '{field_type}'"
+                            msg = f"No validation method found for field type '{field_type}'"
                             allure.attach(msg, name=f"{field_type} Validation Error", attachment_type=allure.attachment_type.TEXT)
                             raise Exception(msg)
 
@@ -608,7 +628,7 @@ class CreateQuestionnaire:
         self.click_add_section()
         self.enter_question_name()
         self.submit_btn()
-        self.click_continue()
+        # self.click_continue()
         self.add_questions_for_all_field_types(field_types)
         self.check_toast_msg()
         self.done_button()

@@ -56,14 +56,14 @@ class ViewColumnHeaders:
         with allure.step("Click View Filter"):
             try:
                 # Click View button
-                view_filter = self.wait.until(EC.presence_of_element_located((By.XPATH,"//button[normalize-space()='View']")))
-                highlight_element(self.driver, view_filter)
-                view_filter.click()
+                view_filter_btn = self.wait.until(EC.element_to_be_clickable((By.XPATH,"//button[normalize-space()='View']")))
+                highlight_element(self.driver, view_filter_btn)
+                view_filter_btn.click()
                 time.sleep(1)
                 #search column input
                 search_coloumn_name = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[@data-value='Branches']")))
                 highlight_element(self.driver, search_coloumn_name)
-                time.sleep(1)
+                time.sleep(2)
                 column_name = search_coloumn_name.text.strip()
                 print(f"Colummn name: {column_name}")
 

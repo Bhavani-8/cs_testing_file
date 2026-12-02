@@ -257,6 +257,7 @@ class AssignChecklistForm:
                 msg = f"Failed to click Audit Tab: {str(e)}"
                 allure.attach(msg, name = "Audit Tab Error", attachment_type = allure.attachment_type.TEXT)
                 raise Exception(msg)
+
     
     def verify_dash_assign_name(self):
         with allure.step("Fetch Assign name in Dashboard"):

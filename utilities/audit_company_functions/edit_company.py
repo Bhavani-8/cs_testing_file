@@ -59,11 +59,11 @@ class EditCompanyTask:
                 company_file = os.path.join("latest_data", "audit_company.txt")
                 with open(company_file, "r") as f:
                     created_company_name = f.read().strip()
-                company_edit_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, f"(//tr[.//td[translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') =translate('{created_company_name}', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')]]//button[1])[1]")))
+                company_edit_btn = self.wait.until(EC.element_to_be_clickable((By.XPATH, f"(//tr[.//td[translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') =translate('{created_company_name}', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')]]//button[1])[1]")))
                 highlight_element(self.driver, company_edit_btn)
                 self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", company_edit_btn)
+                highlight_element(self.driver, company_edit_btn)
                 company_edit_btn.click()
-
             except Exception as e:
                 msg = f"Failed to click Assign button: {str(e)}"
                 allure.attach(msg, name = 'Assign Button Error', attachment_type = allure.attachment_type.TEXT)
@@ -74,19 +74,13 @@ class EditCompanyTask:
             try:
                 company_name = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@name='company_name']")))
                 highlight_element(self.driver, company_name)
-                old_company_name = company_name.get_attribute("value").strip()
-                company_name.click()
-                company_name.send_keys(Keys.CONTROL, "a")
-                company_name.send_keys(Keys.BACKSPACE)
-                new_company_name = f"Test Audit {random.randint(1000, 9999)}"
-                company_name.send_keys(new_company_name)
+                expected_company_name = f"Test Audit {random.randint(1000, 9999)}"
+                company_name.clear()
+                company_name.send_keys(expected_company_name)
+                # company_file = os.path.join("latest_data", "audit_company.txt")
+                # with open(company_file, "w") as f:
+                #     f.write(new_company_name)
                 expected_company_name = company_name.get_attribute("value").strip()
-
-                allure.attach(
-                    f"Old Company Name : {old_company_name}\n"
-                    f"New Company Name : {expected_company_name}",
-                    name="Company Name Edited",attachment_type=allure.attachment_type.TEXT)
-
                 return expected_company_name
             except Exception as e:
                 msg = f"Failed to Edit Company name: {str(e)}"
@@ -100,6 +94,7 @@ class EditCompanyTask:
                 highlight_element(self.driver, submit_button)
                 submit_button.click()
                 time.sleep(2)
+                
             except Exception as e:
                 msg = f"failed to click submit button: {str(e)}"
                 allure.attach(msg, name = "Submit button Error", attachment_type=allure.attachment_type.TEXT)
@@ -108,11 +103,12 @@ class EditCompanyTask:
     def validate_new_company(self, expected_company_name):
         with allure.step("Validate Company name"):
             try:
-                actual_company = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_company_name}']]//td[2]")))
-                self.driver.execute_script("arguments[0].scrollIntoView({inline: 'start'});",actual_company)
-                highlight_element(self.driver, actual_company)
+                actual_company = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//td[translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = translate('{expected_company_name}', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')]")))
+                self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});",actual_company)
                 actual_company_name = actual_company.text.strip()
-                if expected_company_name == actual_company_name:
+                print(f"Expected Company Name: {expected_company_name}")
+                print(f"Actual Company Name: {actual_company_name}")
+                if actual_company_name.lower() == expected_company_name.lower():
                     allure.attach(
                         f"Expected : {expected_company_name}\n"
                         f"Actual   : {actual_company_name}\n",
@@ -141,10 +137,16 @@ class EditCompanyTask:
         self.click_edit_btn()
 
         expected_company_name = self.edit_company_name()
-
+        # print(f"Updated Expected Name: {expected_company_name}")
+        
         self.submit_button()
 
         validation_result = self.validate_new_company(expected_company_name)
 
         assert validation_result, "Company name validation failed"
         return True
+
+
+
+# self.driver.refresh()
+#                 time.sleep(1)

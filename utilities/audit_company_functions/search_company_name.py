@@ -59,6 +59,7 @@ class SearchCompanyTask:
                 # highlight_element(self.driver, company_name_elem)
                 company_name = company_name_elem.text.strip()
                 print(f"🔹 Company Name: {company_name}")
+                allure.attach(company_name,name="Fetched Company Name",attachment_type=allure.attachment_type.TEXT)
                 return company_name
             except Exception as e:
                 msg = f"Failed to Fetch company name: {str(e)}"
@@ -85,7 +86,7 @@ class SearchCompanyTask:
         self.click_audit()
         self.click_company()
         company_name = self.fetch_company_name()
-        self.search_company_name(company_name)
+        self.search_company_elem(company_name)
         
 
         return True

@@ -96,7 +96,9 @@ class QuestionnaireShortAnswer:
 
                 length_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Length']")))
                 highlight_element(self.driver, length_btn)
+                selected_option = length_btn.text.strip()
                 length_btn.click()
+                allure.attach(selected_option, name = "Selected Validation Type", attachment_type=allure.attachment_type.TEXT)
         
             except Exception as e:
                 msg = f"failed to Select Length: {str(e)}"
@@ -118,7 +120,10 @@ class QuestionnaireShortAnswer:
                 enter_max_count = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_max_count)
                 enter_max_count.send_keys(max_num)
-                
+
+                entered_values = (f"Maximum Number: {max_num}")
+                allure.attach(entered_values,name="Maximum Number Entered",attachment_type=allure.attachment_type.TEXT)
+                                
         
             except Exception as e:
                 msg = f"failed to Attach PDF Document File: {str(e)}"
@@ -140,6 +145,10 @@ class QuestionnaireShortAnswer:
                 enter_min_count = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_min_count)
                 enter_min_count.send_keys(min_num)
+
+                entered_values = (f"Minimum Number: {min_num}")
+                allure.attach(entered_values,name="Minimun Number Entered",attachment_type=allure.attachment_type.TEXT)
+                                   
             
             except Exception as e:
                 msg = f"failed to Attach PDF Document File: {str(e)}"
@@ -156,8 +165,9 @@ class QuestionnaireShortAnswer:
 
                 between = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Between']")))
                 highlight_element(self.driver, between)
+                selected_option = between.text.strip()
                 between.click()
-        
+                allure.attach(selected_option,name="Selected Validation Type",attachment_type=allure.attachment_type.TEXT)
             except Exception as e:
                 msg = f"failed to Attach PDF Document File: {str(e)}"
                 allure.attach(msg, name = "Attach PDF Document File Error", attachment_type=allure.attachment_type.TEXT)
@@ -177,6 +187,10 @@ class QuestionnaireShortAnswer:
                 highlight_element(self.driver, enter_to_num)
                 enter_to_num.click()
                 enter_to_num.send_keys(to_num)
+
+                entered_values = (f"From Number: {from_num}\n"f"To Number: {to_num}")
+                allure.attach(entered_values,name="From To Values Entered",attachment_type=allure.attachment_type.TEXT)
+                                
                 
             except Exception as e:
                 msg = f"Failed to Enter Maximum number': {str(e)}"
@@ -194,8 +208,10 @@ class QuestionnaireShortAnswer:
 
                 regular_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Regular text']")))
                 highlight_element(self.driver, regular_btn)
+                selected_option = regular_btn.text.strip()
                 regular_btn.click()
-        
+                allure.attach(selected_option,name="Selected Validation Type",attachment_type=allure.attachment_type.TEXT)
+                       
             except Exception as e:
                 msg = f"failed to Select Regular Text: {str(e)}"
                 allure.attach(msg, name = "Select Regular Text Error", attachment_type=allure.attachment_type.TEXT)
@@ -212,14 +228,16 @@ class QuestionnaireShortAnswer:
 
                 contain_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Contains']")))
                 highlight_element(self.driver, contain_btn)
+                selected_option = contain_btn.text.strip()
                 contain_btn.click()
 
                 enter_value = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_value)
                 enter_value.click()
-                enter_value.send_keys(1)
+                entered_value = "1"
+                enter_value.send_keys(entered_value)
                 time.sleep(1)
-        
+                allure.attach(f"Selected Option : {selected_option}\nEntered Value   : {entered_value}",name="Contains Validation Details",attachment_type=allure.attachment_type.TEXT)
             except Exception as e:
                 msg = f"failed to Select Contains: {str(e)}"
                 allure.attach(msg, name = "Select Contains Error", attachment_type=allure.attachment_type.TEXT)
@@ -235,14 +253,16 @@ class QuestionnaireShortAnswer:
 
                 doesnt_contain_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, '//div[text()="Doesn\'t contain"]')))
                 highlight_element(self.driver, doesnt_contain_btn)
+                selected_option = doesnt_contain_btn.text.strip()
                 doesnt_contain_btn.click()
 
                 enter_value = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_value)
                 enter_value.click()
-                enter_value.send_keys(1)
+                entered_value = "2"
+                enter_value.send_keys(entered_value)
                 time.sleep(1)
-        
+                allure.attach(f"Selected Option : {selected_option}\nEntered Value   : {entered_value}",name="Contains Validation Details",attachment_type=allure.attachment_type.TEXT)
             except Exception as e:
                 msg = f"failed to Select Doesn't Contains: {str(e)}"
                 allure.attach(msg, name = "Select Doesn't Contains Error", attachment_type=allure.attachment_type.TEXT)
@@ -258,14 +278,16 @@ class QuestionnaireShortAnswer:
 
                 matches_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Matches']")))
                 highlight_element(self.driver, matches_btn)
+                selected_option = matches_btn.text.strip()
                 matches_btn.click()
 
                 enter_value = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_value)
                 enter_value.click()
-                enter_value.send_keys(1)
+                entered_value = "1"
+                enter_value.send_keys(entered_value)
                 time.sleep(1)
-        
+                allure.attach(f"Selected Option : {selected_option}\nEntered Value   : {entered_value}",name="Contains Validation Details",attachment_type=allure.attachment_type.TEXT)
             except Exception as e:
                 msg = f"failed to Select Matches: {str(e)}"
                 allure.attach(msg, name = "Select Matches Error", attachment_type=allure.attachment_type.TEXT)
@@ -280,13 +302,16 @@ class QuestionnaireShortAnswer:
 
                 doesnt_match_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, '//div[text()="Doesn\'t match"]')))
                 highlight_element(self.driver, doesnt_match_btn)
+                selected_option = doesnt_match_btn.text.strip()
                 doesnt_match_btn.click()
 
                 enter_value = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@placeholder='Enter value']")))
                 highlight_element(self.driver, enter_value)
                 enter_value.click()
-                enter_value.send_keys(1)
+                entered_value = "2"
+                enter_value.send_keys(entered_value)
                 time.sleep(1)
+                allure.attach(f"Selected Option : {selected_option}\nEntered Value   : {entered_value}",name="Contains Validation Details",attachment_type=allure.attachment_type.TEXT)
         
             except Exception as e:
                 msg = f"failed to Select Doesnt match: {str(e)}"
@@ -303,7 +328,9 @@ class QuestionnaireShortAnswer:
 
                 number_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//div[text()='Number']")))
                 highlight_element(self.driver, number_btn)
+                selected_option = number_btn.text.strip()
                 number_btn.click()
+                allure.attach(selected_option, name="Selected Validated Type", attachment_type=allure.attachment_type.TEXT)
         
             except Exception as e:
                 msg = f"failed to Select Number: {str(e)}"
@@ -366,8 +393,10 @@ class QuestionnaireShortAnswer:
             enter_error_message = self.wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='validation_custom_error']")))
             highlight_element(self.driver, enter_error_message)
             enter_error_message.click()
-            enter_error_message.send_keys("Test Error Message")
+            error_message = "Test Error Message"
+            enter_error_message.send_keys(error_message)
             time.sleep(1)
+            allure.attach(error_message,name="Entered Custom Error Message",attachment_type=allure.attachment_type.TEXT)
 
         except Exception as e:
             msg = f"failed to Enter value: {str(e)}"

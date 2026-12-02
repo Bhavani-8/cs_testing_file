@@ -217,6 +217,7 @@ class AssignQuestionnaireForm:
                 time.sleep(1.5)
                 self.driver.refresh()
                 time.sleep(1)
+                
             except Exception as e:
                 print(f"❌ Logout failed: {e}")
                 return False

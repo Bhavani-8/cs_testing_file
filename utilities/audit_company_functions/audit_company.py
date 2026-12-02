@@ -71,6 +71,8 @@ class AuditCompanyTask:
                 highlight_element(self.driver, enter_company_name_btn)
                 audit_company_name = f"Test Audit {random.randint(100, 9999)}"
                 enter_company_name_btn.send_keys(audit_company_name)
+                # Create folder automatically if it does not exist
+                os.makedirs("latest_data", exist_ok=True)
                 company_file = os.path.join("latest_data", "audit_company.txt")
                 with open(company_file, "w") as f:
                     f.write(audit_company_name)

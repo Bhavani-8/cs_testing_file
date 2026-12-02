@@ -79,7 +79,7 @@ class CreateChecklist:
     def click_checklist(self):
         with allure.step("Click Checklist Button"):
             try:
-                checklist_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//button[text()='Checklist']")))
+                checklist_btn = self.wait.until(EC.presence_of_element_located((By.XPATH, "//button[normalize-space()='Checklist']")))
                 highlight_element(self.driver, checklist_btn)
                 checklist_btn.click()
                 time.sleep(1)
@@ -369,276 +369,277 @@ class CreateChecklist:
                 raise Exception(msg)
 
     def validate_checklist_details(self, expected_checklist_section, expected_checkpoint_name, expected_severity, expected_description, expected_penalty, expected_document_relied, expected_file):
-        with allure.step("Validate Checklist name"):
-            try:
-                actual_checklist_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_checklist_section}']]//td[2]")))
-                highlight_element(self.driver, actual_checklist_name)
-                actual_checklist_section = actual_checklist_name.text.strip()
-                print(f"Expected Checklist Name     : {expected_checklist_section}")
-                print(f"Actual Checklist Name       : {actual_checklist_section}")
+        with allure.step("Start validation for supported checklist fields"):
+            with allure.step("Validate Checklist name"):
+                try:
+                    actual_checklist_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_checklist_section}']]//td[2]")))
+                    highlight_element(self.driver, actual_checklist_name)
+                    actual_checklist_section = actual_checklist_name.text.strip()
+                    print(f"Expected Checklist Name     : {expected_checklist_section}")
+                    print(f"Actual Checklist Name       : {actual_checklist_section}")
 
-                if expected_checklist_section !=  actual_checklist_section:
+                    if expected_checklist_section !=  actual_checklist_section:
+                        allure.attach(
+                            f"Expected : {expected_checklist_section}\n"
+                            f"Actual   : {actual_checklist_section}\n",
+                            name="Checklist Name - PASS",attachment_type=allure.attachment_type.TEXT)
+                        raise AssertionError(
+                            f"Checklis mismatch. "
+                            f"Expected: '{expected_checklist_section}', "
+                            f"Actual: '{actual_checklist_section}'"
+                                        )
                     allure.attach(
                         f"Expected : {expected_checklist_section}\n"
-                        f"Actual   : {actual_checklist_section}\n",
-                        name="Checklist Name - PASS",attachment_type=allure.attachment_type.TEXT)
-                    raise AssertionError(
-                        f"Checkpoint mismatch. "
-                        f"Expected: '{expected_checklist_section}', "
-                        f"Actual: '{actual_checklist_section}'"
-                                    )
-                allure.attach(
-                    f"Expected : {expected_checklist_section}\n"
-                    f"Actual   : {actual_checklist_section}",
-                    name="Checkpoint Name - PASS", attachment_type=allure.attachment_type.TEXT)
+                        f"Actual   : {actual_checklist_section}",
+                        name="Checklist Name - PASS", attachment_type=allure.attachment_type.TEXT)
 
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_checklist_section}\n"
-                        f"Actual   : Not Found\n",
-                        name="Checklist - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_checklist_section}\n"
+                            f"Actual   : Not Found\n",
+                            name="Checklist - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
 
-        with allure.step("Validate Checkpoint name"):
-            try:
-                actual_checkpoint_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_checkpoint_name}']]//td[3]")))
-                highlight_element(self.driver, actual_checkpoint_name)
-                actual_checkpoint = actual_checkpoint_name.text.strip()
-                print(f"Expected Checkpoint Name     : {expected_checkpoint_name}")
-                print(f"Actual Checkpoint Name       : {actual_checkpoint}")
+            with allure.step("Validate Checkpoint name"):
+                try:
+                    actual_checkpoint_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_checkpoint_name}']]//td[3]")))
+                    highlight_element(self.driver, actual_checkpoint_name)
+                    actual_checkpoint = actual_checkpoint_name.text.strip()
+                    print(f"Expected Checkpoint Name     : {expected_checkpoint_name}")
+                    print(f"Actual Checkpoint Name       : {actual_checkpoint}")
 
-                if expected_checkpoint_name !=  actual_checkpoint:
+                    if expected_checkpoint_name !=  actual_checkpoint:
+
+                        allure.attach(
+                            f"Expected : {expected_checkpoint_name}\n"
+                            f"Actual   : { actual_checkpoint}",
+                            name="Checkpoint Name - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
+
+                        raise AssertionError(
+                            f"Checkpoint mismatch. "
+                            f"Expected: '{expected_checkpoint_name}', "
+                            f"Actual: '{ actual_checkpoint}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_checkpoint_name}\n"
                         f"Actual   : { actual_checkpoint}",
-                        name="Checkpoint Name - FAIL",
-                        attachment_type=allure.attachment_type.TEXT
-                    )
+                        name="Checkpoint Name - PASS", attachment_type=allure.attachment_type.TEXT)
+                        
 
-                    raise AssertionError(
-                        f"Checkpoint mismatch. "
-                        f"Expected: '{expected_checkpoint_name}', "
-                        f"Actual: '{ actual_checkpoint}'"
-                    )
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_checkpoint_name}\n"
+                            f"Actual   : Not Found\n",
+                            name="Checkpoint Name - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
 
-                allure.attach(
-                    f"Expected : {expected_checkpoint_name}\n"
-                    f"Actual   : { actual_checkpoint}",
-                    name="Checkpoint Name - PASS", attachment_type=allure.attachment_type.TEXT)
-                    
+            with allure.step("Validate Severity name"):
+                try:
+                    actual_severity_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_severity}']]//td[5]")))
+                    highlight_element(self.driver, actual_severity_name)
+                    actual_severity = actual_severity_name.text.strip()
+                    print(f"Expected Severity Name     : {expected_severity}")
+                    print(f"Actual Severity Name       : {actual_severity}")
 
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_checkpoint_name}\n"
-                        f"Actual   : Not Found\n",
-                        name="Checkpoint Name - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
+                    if expected_severity != actual_severity:
 
-        with allure.step("Validate Severity name"):
-            try:
-                actual_severity_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_checkpoint_name}']]//td[5]")))
-                highlight_element(self.driver, actual_severity_name)
-                actual_severity = actual_severity_name.text.strip()
-                print(f"Expected Severity Name     : {expected_severity}")
-                print(f"Actual Severity Name       : {actual_severity}")
+                        allure.attach(
+                            f"Expected : {expected_severity}\n"
+                            f"Actual   : {actual_severity}",
+                            name="Severity Name - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
 
-                if expected_severity != actual_severity:
+                        raise AssertionError(
+                            f"Severity mismatch. "
+                            f"Expected: '{expected_severity}', "
+                            f"Actual: '{actual_severity}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_severity}\n"
                         f"Actual   : {actual_severity}",
-                        name="Severity Name - FAIL",
+                        name="Severity Name - PASS",
                         attachment_type=allure.attachment_type.TEXT
                     )
 
-                    raise AssertionError(
-                        f"Severity mismatch. "
-                        f"Expected: '{expected_severity}', "
-                        f"Actual: '{actual_severity}'"
-                    )
-
-                allure.attach(
-                    f"Expected : {expected_severity}\n"
-                    f"Actual   : {actual_severity}",
-                    name="Severity Name - PASS",
-                    attachment_type=allure.attachment_type.TEXT
-                )
-
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_severity}\n"
-                        f"Actual   : Not Found\n",
-                        name="Severity Name - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_severity}\n"
+                            f"Actual   : Not Found\n",
+                            name="Severity Name - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
+                    
+            with allure.step("Validate Decription"):
+                try:
+                    actual_description_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_description}']]//td[6]")))
+                    highlight_element(self.driver, actual_description_name)
+                    actual_description = actual_description_name.text.strip()
                 
-        with allure.step("Validate Decription"):
-            try:
-                actual_description_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_description}']]//td[6]")))
-                highlight_element(self.driver, actual_description_name)
-                actual_description = actual_description_name.text.strip()
-               
-                print(f"Expected Description Name     : {expected_description}")
-                print(f"Actual Description Name       : {actual_description}")
+                    print(f"Expected Description Name     : {expected_description}")
+                    print(f"Actual Description Name       : {actual_description}")
 
-                if expected_description != actual_description:
+                    if expected_description != actual_description:
+
+                        allure.attach(
+                            f"Expected : {expected_description}\n"
+                            f"Actual   : {actual_description}",
+                            name="Description Name - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
+
+                        raise AssertionError(
+                            f"Description mismatch. "
+                            f"Expected: '{expected_description}', "
+                            f"Actual: '{actual_description}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_description}\n"
                         f"Actual   : {actual_description}",
-                        name="Description Name - FAIL",
+                        name="Description Name - PASS",
                         attachment_type=allure.attachment_type.TEXT
                     )
 
-                    raise AssertionError(
-                        f"Description mismatch. "
-                        f"Expected: '{expected_description}', "
-                        f"Actual: '{actual_description}'"
-                    )
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_description}\n"
+                            f"Actual   : Not Found\n",
+                            name="Description Name - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
 
-                allure.attach(
-                    f"Expected : {expected_description}\n"
-                    f"Actual   : {actual_description}",
-                    name="Description Name - PASS",
-                    attachment_type=allure.attachment_type.TEXT
-                )
+            with allure.step("Validate Penalty"):
+                try:
+                    actual_penalty_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_penalty}']]//td[7]")))
+                    self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", actual_penalty_name)
+                    highlight_element(self.driver, actual_penalty_name)
+                    actual_penalty = actual_penalty_name.text.strip()
+                    print(f"Expected Penalty Name     : {expected_penalty}")
+                    print(f"Actual Penalty Name       : {actual_penalty}")
 
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_description}\n"
-                        f"Actual   : Not Found\n",
-                        name="Description Name - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
+                    if str(expected_penalty).strip() != actual_penalty:
 
-        with allure.step("Validate Penalty"):
-            try:
-                actual_penalty_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_penalty}']]//td[7]")))
-                self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", actual_penalty_name)
-                highlight_element(self.driver, actual_penalty_name)
-                actual_penalty = actual_penalty_name.text.strip()
-                print(f"Expected Penalty Name     : {expected_penalty}")
-                print(f"Actual Penalty Name       : {actual_penalty}")
+                        allure.attach(
+                            f"Expected : {expected_penalty}\n"
+                            f"Actual   : {actual_penalty}",
+                            name="Penalty Name - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
 
-                if str(expected_penalty).strip() != actual_penalty:
+                        raise AssertionError(
+                            f"Penalty mismatch. "
+                            f"Expected: '{expected_penalty}', "
+                            f"Actual: '{actual_penalty}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_penalty}\n"
                         f"Actual   : {actual_penalty}",
-                        name="Penalty Name - FAIL",
+                        name="Penalty Name - PASS",
                         attachment_type=allure.attachment_type.TEXT
                     )
 
-                    raise AssertionError(
-                        f"Penalty mismatch. "
-                        f"Expected: '{expected_penalty}', "
-                        f"Actual: '{actual_penalty}'"
-                    )
+                except Exception as e:
+                    
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_penalty}\n"
+                            f"Actual   : Not Found\n",
+                            name="Penalty Name - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
+                                    
+            with allure.step("Validate Documents Relied Upon"):
+                try:
+                    actual_documents_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_document_relied}']]//td[8]")))
+                    self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", actual_documents_name)
+                    highlight_element(self.driver, actual_documents_name)
+                    actual_documents_relied = actual_documents_name.text.strip()
+                    print(f"Expected Documents Name     : {expected_document_relied}")
+                    print(f"Actual Documents Name       : {actual_documents_relied}")
 
-                allure.attach(
-                    f"Expected : {expected_penalty}\n"
-                    f"Actual   : {actual_penalty}",
-                    name="Penalty Name - PASS",
-                    attachment_type=allure.attachment_type.TEXT
-                )
+                    if expected_document_relied != actual_documents_relied:
 
-            except Exception as e:
-                
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_penalty}\n"
-                        f"Actual   : Not Found\n",
-                        name="Penalty Name - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
-                                
-        with allure.step("Validate Documents Relied Upon"):
-            try:
-                actual_documents_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{expected_document_relied}']]//td[8]")))
-                self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", actual_documents_name)
-                highlight_element(self.driver, actual_documents_name)
-                actual_documents_relied = actual_documents_name.text.strip()
-                print(f"Expected Documents Name     : {expected_document_relied}")
-                print(f"Actual Documents Name       : {actual_documents_relied}")
+                        allure.attach(
+                            f"Expected : {expected_document_relied}\n"
+                            f"Actual   : {actual_documents_relied}",
+                            name="Documents Relied Upon - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
 
-                if expected_document_relied != actual_documents_relied:
+                        raise AssertionError(
+                            f"Documents Relied Upon mismatch. "
+                            f"Expected: "
+                            f"'{expected_document_relied}', "
+                            f"Actual: '{actual_documents_relied}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_document_relied}\n"
                         f"Actual   : {actual_documents_relied}",
-                        name="Documents Relied Upon - FAIL",
+                        name="Documents Relied Upon - PASS",
                         attachment_type=allure.attachment_type.TEXT
                     )
 
-                    raise AssertionError(
-                        f"Documents Relied Upon mismatch. "
-                        f"Expected: "
-                        f"'{expected_document_relied}', "
-                        f"Actual: '{actual_documents_relied}'"
-                    )
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_document_relied}\n"
+                            f"Actual   : Not Found\n",
+                            name="Documents Relied Upon - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
+                                                            
+            with allure.step("Validate Reference Documents"):
+                try:
+                    ref_file = os.path.join("latest_data", "latest_question.txt")
+                    with open(ref_file, "r") as f:
+                        created_ref_doc = f.read().strip()
+                    ref_doc_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{created_ref_doc}']]//td[9]")))
+                    self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", ref_doc_name)
+                    highlight_element(self.driver, ref_doc_name)
+                    ref_doc_name.click()
+                    actual_ref_doc_file = self.wait.until(EC.presence_of_element_located((By.XPATH, "//p[@class='text-xs text-gray-500 line-clamp-1 grow']")))
+                    highlight_element(self.driver, actual_ref_doc_file)
+                    actual_ref_doc = actual_ref_doc_file.text.strip()
+                    print(f"Expected Reference Name     : {expected_file}")
+                    print(f"Actual Reference Name       : {actual_ref_doc}")
 
-                allure.attach(
-                    f"Expected : {expected_document_relied}\n"
-                    f"Actual   : {actual_documents_relied}",
-                    name="Documents Relied Upon - PASS",
-                    attachment_type=allure.attachment_type.TEXT
-                )
+                    if expected_file != actual_ref_doc:
 
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_document_relied}\n"
-                        f"Actual   : Not Found\n",
-                        name="Documents Relied Upon - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
-                                                           
-        with allure.step("Validate Reference Documents"):
-            try:
-                ref_file = os.path.join("latest_data", "latest_question.txt")
-                with open(ref_file, "r") as f:
-                    created_ref_doc = f.read().strip()
-                ref_doc_name = self.wait.until(EC.presence_of_element_located((By.XPATH, f"//tr[.//td[normalize-space()='{created_ref_doc}']]//td[9]")))
-                self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", ref_doc_name)
-                highlight_element(self.driver, ref_doc_name)
-                ref_doc_name.click()
-                actual_ref_doc_file = self.wait.until(EC.presence_of_element_located((By.XPATH, "//p[@class='text-xs text-gray-500 line-clamp-1 grow']")))
-                highlight_element(self.driver, actual_ref_doc_file)
-                actual_ref_doc = actual_ref_doc_file.text.strip()
-                print(f"Expected Reference Name     : {expected_file}")
-                print(f"Actual Reference Name       : {actual_ref_doc}")
+                        allure.attach(
+                            f"Expected : {expected_file}\n"
+                            f"Actual   : {actual_ref_doc}",
+                            name="Reference Document - FAIL",
+                            attachment_type=allure.attachment_type.TEXT
+                        )
 
-                if expected_file != actual_ref_doc:
+                        raise AssertionError(
+                            f"Reference document mismatch. "
+                            f"Expected: '{expected_file}', "
+                            f"Actual: '{actual_ref_doc}'"
+                        )
 
                     allure.attach(
                         f"Expected : {expected_file}\n"
                         f"Actual   : {actual_ref_doc}",
-                        name="Reference Document - FAIL",
+                        name="Reference Document - PASS",
                         attachment_type=allure.attachment_type.TEXT
                     )
 
-                    raise AssertionError(
-                        f"Reference document mismatch. "
-                        f"Expected: '{expected_file}', "
-                        f"Actual: '{actual_ref_doc}'"
-                    )
-
-                allure.attach(
-                    f"Expected : {expected_file}\n"
-                    f"Actual   : {actual_ref_doc}",
-                    name="Reference Document - PASS",
-                    attachment_type=allure.attachment_type.TEXT
-                )
-
-            except Exception as e:
-                if not isinstance(e, AssertionError):
-                    allure.attach(
-                        f"Expected : {expected_file}\n"
-                        f"Actual   : Not Found\n",
-                        name="Reference Document - FAIL",attachment_type=allure.attachment_type.TEXT)
-                raise
-                                  
+                except Exception as e:
+                    if not isinstance(e, AssertionError):
+                        allure.attach(
+                            f"Expected : {expected_file}\n"
+                            f"Actual   : Not Found\n",
+                            name="Reference Document - FAIL",attachment_type=allure.attachment_type.TEXT)
+                    raise
+                                    
       
     def add_checklist(self):
         self.click_audit()
@@ -648,7 +649,7 @@ class CreateChecklist:
         self.click_add_section()
         expected_checklist_section = self.enter_question_name()
         self.submit_btn()
-        self.click_continue()
+        # self.click_continue()
         self.click_c_button()
         expected_checkpoint_name = self.add_checklist_question()
         expected_severity = self.select_severity()
@@ -658,7 +659,7 @@ class CreateChecklist:
         expected_penalty = self.penalty()
         expected_file = self.checklist_document_file()
         self.apply_button()
-        self.click_continue()
+        # self.click_continue()
         self.check_toast_msg()
         self.done_button()
         self.click_verify_checklist()
